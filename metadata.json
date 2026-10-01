@@ -1,0 +1,6 @@
+{
+  "name": "O Porquê Eu Te Amo",
+  "description": "Um aplicativo romântico que exibe frases de amor e permite compartilhá-las como belas imagens personalizadas.",
+  "permissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

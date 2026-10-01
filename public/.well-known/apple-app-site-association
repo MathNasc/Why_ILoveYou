@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "SEU_TEAM_ID.com.example.oporqueeuteamo",
+        "paths": ["*"]
+      }
+    ]
+  }
+}
