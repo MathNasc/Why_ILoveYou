@@ -4,8 +4,14 @@ import { ShareModal } from './components/ShareModal';
 import { PhrasesListModal } from './components/PhrasesListModal';
 import { PersonalizeModal } from './components/PersonalizeModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { RotateCw, Heart, SlidersHorizontal, List, Copy, Check } from 'lucide-react';
+import { RotateCw, Heart, List, Copy, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
+
+const isAdminPath = () => {
+  const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.replace(/^#/, '').replace(/\/+$/, '').toLowerCase();
+  return pathname === '/admin' || hash === '/admin';
+};
 
 // SVG Icons matching Android vector drawables exactly
 const HeartIcon = ({ className = "w-6 h-6", fill = "currentColor", stroke = "none" }: { className?: string; fill?: string; stroke?: string }) => (
@@ -74,6 +80,10 @@ export function App() {
     }
     return [];
   });
+  const [allowEditing, setAllowEditing] = useState<boolean>(() => {
+    const saved = localStorage.getItem('love_allow_editing');
+    return saved !== null ? saved === 'true' : true;
+  });
 
   const [isRotating, setIsRotating] = useState(false);
   const [isChangingPhrase, setIsChangingPhrase] = useState(false);
@@ -82,7 +92,26 @@ export function App() {
   // Modals state
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [listModalOpen, setListModalOpen] = useState(false);
-  const [personalizeModalOpen, setPersonalizeModalOpen] = useState(false);
+  const [personalizeModalOpen, setPersonalizeModalOpen] = useState<boolean>(() => isAdminPath());
+
+  useEffect(() => {
+    const syncAdminRoute = () => {
+      setPersonalizeModalOpen(isAdminPath());
+    };
+    window.addEventListener('popstate', syncAdminRoute);
+    window.addEventListener('hashchange', syncAdminRoute);
+    return () => {
+      window.removeEventListener('popstate', syncAdminRoute);
+      window.removeEventListener('hashchange', syncAdminRoute);
+    };
+  }, []);
+
+  const handleClosePersonalizeModal = useCallback(() => {
+    setPersonalizeModalOpen(false);
+    if (isAdminPath()) {
+      window.history.replaceState({}, '', '/');
+    }
+  }, []);
 
   // Touch gesture states for mobile-first experience
   const touchStartX = useRef<number>(0);
@@ -197,18 +226,33 @@ export function App() {
     }
   };
 
+  const handleToggleAllowEditing = (enabled: boolean) => {
+    setAllowEditing(enabled);
+    localStorage.setItem('love_allow_editing', String(enabled));
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate(10);
+      } catch (e) {
+        console.debug(e);
+      }
+    }
+  };
+
   const handleUpdateSignature = (newSig: string) => {
+    if (!allowEditing) return;
     setSignature(newSig);
     localStorage.setItem('love_signature', newSig);
   };
 
   const handleAddPhrase = (newPhrase: string) => {
+    if (!allowEditing) return;
     const updated = [newPhrase, ...phrasesList];
     setPhrasesList(updated);
     localStorage.setItem('love_phrases_custom', JSON.stringify(updated));
   };
 
   const handleResetToDefaults = () => {
+    if (!allowEditing) return;
     setSignature(DEFAULT_SIGNATURE);
     localStorage.removeItem('love_signature');
     setPhrasesList(LOVE_PHRASES);
@@ -284,15 +328,6 @@ export function App() {
             <span className="px-1.5 py-0.2 rounded-full bg-pink-100 text-pink-700 text-[10px] font-bold">
               {phrasesList.length}
             </span>
-          </button>
-
-          <button
-            onClick={() => setPersonalizeModalOpen(true)}
-            className="flex items-center gap-1 p-2 sm:px-3 sm:py-1.5 rounded-full bg-white/80 hover:bg-white border border-pink-200/80 text-xs font-medium text-[#4A4A4A] shadow-xs active:scale-95 transition-all cursor-pointer"
-            title="Personalizar assinatura e frases"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#E91E63]" />
-            <span className="hidden sm:inline">Personalizar</span>
           </button>
         </div>
       </header>
@@ -473,6 +508,7 @@ export function App() {
         onClose={() => setShareModalOpen(false)}
         phrase={currentPhrase}
         signature={signature}
+        allowEditing={allowEditing}
         onUpdateSignature={handleUpdateSignature}
       />
 
@@ -481,6 +517,7 @@ export function App() {
         onClose={() => setListModalOpen(false)}
         phrases={phrasesList}
         currentPhrase={currentPhrase}
+        allowEditing={allowEditing}
         onSelectPhrase={(phrase) => {
           setCurrentPhrase(phrase);
           confetti({
@@ -497,8 +534,10 @@ export function App() {
 
       <PersonalizeModal
         isOpen={personalizeModalOpen}
-        onClose={() => setPersonalizeModalOpen(false)}
+        onClose={handleClosePersonalizeModal}
         signature={signature}
+        allowEditing={allowEditing}
+        onToggleAllowEditing={handleToggleAllowEditing}
         onSaveSignature={handleUpdateSignature}
         onResetToDefaults={handleResetToDefaults}
       />

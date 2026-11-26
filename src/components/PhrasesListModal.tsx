@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Search, Heart, Sparkles, X, Plus, Check } from 'lucide-react';
 
 interface PhrasesListModalProps {
@@ -6,6 +6,7 @@ interface PhrasesListModalProps {
   onClose: () => void;
   phrases: string[];
   currentPhrase: string;
+  allowEditing: boolean;
   onSelectPhrase: (phrase: string) => void;
   onAddPhrase: (newPhrase: string) => void;
   favorites: string[];
@@ -17,6 +18,7 @@ export const PhrasesListModal: React.FC<PhrasesListModalProps> = ({
   onClose,
   phrases,
   currentPhrase,
+  allowEditing,
   onSelectPhrase,
   onAddPhrase,
   favorites,
@@ -27,6 +29,12 @@ export const PhrasesListModal: React.FC<PhrasesListModalProps> = ({
   const [newPhraseInput, setNewPhraseInput] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (!allowEditing) {
+      setShowAddForm(false);
+    }
+  }, [allowEditing]);
 
   if (!isOpen) return null;
 
@@ -40,6 +48,7 @@ export const PhrasesListModal: React.FC<PhrasesListModalProps> = ({
 
   const handleCreatePhrase = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!allowEditing) return;
     const trimmed = newPhraseInput.trim();
     if (!trimmed) return;
 
@@ -117,17 +126,19 @@ export const PhrasesListModal: React.FC<PhrasesListModalProps> = ({
               </button>
             </div>
 
-            <button
-              onClick={() => setShowAddForm(!showAddForm)}
-              className="flex items-center gap-1.5 text-xs font-medium py-1.5 px-3 rounded-xl bg-pink-500 hover:bg-pink-600 text-white shadow-xs transition-colors cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Adicionar Frase</span>
-            </button>
+            {allowEditing && (
+              <button
+                onClick={() => setShowAddForm(!showAddForm)}
+                className="flex items-center gap-1.5 text-xs font-medium py-1.5 px-3 rounded-xl bg-pink-500 hover:bg-pink-600 text-white shadow-xs transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Adicionar Frase</span>
+              </button>
+            )}
           </div>
 
           {/* Form to add custom phrase */}
-          {showAddForm && (
+          {allowEditing && showAddForm && (
             <form onSubmit={handleCreatePhrase} className="bg-white p-3.5 rounded-xl border border-pink-200 shadow-sm space-y-2 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-pink-700">Nova Frase Personalizada</span>

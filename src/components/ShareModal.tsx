@@ -6,6 +6,7 @@ import confetti from 'canvas-confetti';
 interface ShareModalProps {
   phrase: string;
   signature: string;
+  allowEditing: boolean;
   isOpen: boolean;
   onClose: () => void;
   onUpdateSignature: (newSig: string) => void;
@@ -14,6 +15,7 @@ interface ShareModalProps {
 export const ShareModal: React.FC<ShareModalProps> = ({
   phrase,
   signature,
+  allowEditing,
   isOpen,
   onClose,
   onUpdateSignature,
@@ -181,24 +183,26 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             )}
           </div>
 
-          {/* Signature customizer */}
-          <div className="bg-white/70 rounded-xl p-3 border border-pink-100 shadow-xs space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-pink-700">
-              Assinatura do Cartão
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={editingSig}
-                onChange={(e) => {
-                  setEditingSig(e.target.value);
-                  onUpdateSignature(e.target.value);
-                }}
-                placeholder="Ex: Com amor, Matheus ❤️"
-                className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-white border border-pink-200 focus:outline-none focus:ring-2 focus:ring-[#E91E63]/30 text-[#4A4A4A]"
-              />
+          {/* Signature customizer (only when editing is enabled) */}
+          {allowEditing && (
+            <div className="bg-white/70 rounded-xl p-3 border border-pink-100 shadow-xs space-y-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-pink-700">
+                Assinatura do Cartão
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={editingSig}
+                  onChange={(e) => {
+                    setEditingSig(e.target.value);
+                    onUpdateSignature(e.target.value);
+                  }}
+                  placeholder="Ex: Com amor, Matheus ❤️"
+                  className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-white border border-pink-200 focus:outline-none focus:ring-2 focus:ring-[#E91E63]/30 text-[#4A4A4A]"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Action buttons */}
           <div className="grid grid-cols-2 gap-3 pt-1">

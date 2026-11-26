@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.example.oporque_euteamo",
+      "package_name": "MathNasc_Why_ILY.twa",
       "sha256_cert_fingerprints": [
-        "INSIRA_AQUI_O_SHA256_CERT_FINGERPRINT_GERADO_PELO_PWABUILDER"
+        "C6:BC:F9:76:91:03:4C:0E:BB:98:84:28:72:1E:8C:15:38:09:30:49:72:B2:5C:38:64:8B:41:6A:2A:77:7C:21"
       ]
     }
   }
